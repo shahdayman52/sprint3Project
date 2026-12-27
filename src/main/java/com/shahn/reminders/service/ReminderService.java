@@ -82,6 +82,11 @@ public class ReminderService {
         return ReminderMessages.textFor(outcome);
     }
 
+    /** The outcome of a bill the biller says is no longer open: it was paid at a branch today. */
+    BillOutcome.Paid paidAtBranch(Bill bill) {
+        return new BillOutcome.Paid(bill, runDate(), "BRANCH");
+    }
+
     /** Decide every bill, verify reminders through the biller, send open reminders and count the outcomes. */
     public NightReport run(List<Bill> bills, int linesRead, List<String> rejectedLines) {
         List<BillOutcome> outcomes = new ArrayList<>();
@@ -105,7 +110,7 @@ public class ReminderService {
             BillOutcome outcome = outcomes.get(position);
             if (!checks.stillOpen().get(i)) {
                 // replaced in place, so the outcomes stay in the order of the bills
-                outcomes.set(position, new BillOutcome.Paid(outcome.bill(), runDate(), "BRANCH"));
+                outcomes.set(position, paidAtBranch(outcome.bill()));
             } else {
                 Customer customer = customers.findById(outcome.bill().customerId()).orElseThrow();
                 notifier.send(customer.phone(), message(outcome));

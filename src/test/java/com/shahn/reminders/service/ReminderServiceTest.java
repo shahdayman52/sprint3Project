@@ -154,6 +154,14 @@ class ReminderServiceTest {
     }
 
     @Test
+    void aBillClosedAtTheBillerIsPaidTonightThroughTheBranchChannel() {
+        Bill bill = bill("B-1", "C-1", Biller.INTERNET, TONIGHT);
+        ReminderService reminderService = service(customers(), new InMemoryRepository<>(Payment::billId), new ArrayList<>());
+
+        assertEquals(new BillOutcome.Paid(bill, TONIGHT, "BRANCH"), reminderService.paidAtBranch(bill));
+    }
+
+    @Test
     void runCountsAnBranchClosedBillAsPaid() {
         Repository<Customer, String> customers = customers(new Customer("C-1", "A", "010", false));
         Repository<Payment, String> payments = new InMemoryRepository<>(Payment::billId);
