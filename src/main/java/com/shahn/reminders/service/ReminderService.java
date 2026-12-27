@@ -2,6 +2,7 @@ package com.shahn.reminders.service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.util.List;
 
 import com.shahn.reminders.domain.Bill;
 import com.shahn.reminders.domain.BillOutcome;
@@ -39,8 +40,16 @@ public class ReminderService {
         throw new UnsupportedOperationException("TODO Part 2");
     }
 
-    /** TODO Part 2: the text for an outcome that needs a reminder (README.md, "Messages"): a switch with patterns, and text blocks. */
+    /** The text for an outcome that needs a reminder. */
     public String message(BillOutcome outcome) {
+        return ReminderMessages.textFor(outcome);
+    }
+
+    /**
+     * TODO Part 2 (Haidy): decide every bill, check the ones that need a reminder with BillerChecks, turn closed
+     * bills into Paid with channel BRANCH, send the remaining reminders and count the outcomes.
+     */
+    public NightReport run(List<Bill> bills, int linesRead, List<String> rejectedLines) {
         throw new UnsupportedOperationException("TODO Part 2");
     }
 }
