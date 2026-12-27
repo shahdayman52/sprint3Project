@@ -2,12 +2,16 @@ package com.shahn.reminders.service;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 import com.shahn.reminders.domain.Bill;
 import com.shahn.reminders.domain.BillOutcome;
 import com.shahn.reminders.domain.Customer;
 import com.shahn.reminders.domain.Payment;
+import com.shahn.reminders.gateway.BillerChecks;
 import com.shahn.reminders.gateway.BillerGateway;
 import com.shahn.reminders.notify.Notifier;
 import com.shahn.reminders.repo.Repository;
@@ -35,9 +39,42 @@ public class ReminderService {
         return LocalDate.now(clock);
     }
 
-    /** TODO Part 2: the rules in README.md, "Deciding a bill", in that order. */
+    /** The rules in README.md, "Deciding a bill", in that order. */
     public BillOutcome decide(Bill bill) {
-        throw new UnsupportedOperationException("TODO Part 2");
+        LocalDate tonight = runDate();
+        LocalDate feeDate = bill.dueDate().plusDays(bill.biller().graceDays());
+
+        Optional<Payment> payment = payments.findById(bill.billId());
+        if (payment.isPresent()) {
+            Payment value = payment.get();
+            if (!value.paidOn().isAfter(feeDate)) {
+                return new BillOutcome.Paid(bill, value.paidOn(), value.channel());
+            }
+            return new BillOutcome.PaidLate(bill, value.paidOn(), bill.biller().lateFeePiastres());
+        }
+
+        Optional<Customer> customer = customers.findById(bill.customerId());
+        if (customer.isEmpty()) {
+            return new BillOutcome.Skipped(bill, "unknown customer " + bill.customerId());
+        }
+        if (customer.get().optedOut()) {
+            return new BillOutcome.Skipped(bill, "opted out");
+        }
+        if (!customer.get().hasPhone()) {
+            return new BillOutcome.Skipped(bill, "no phone");
+        }
+
+        if (tonight.isAfter(feeDate)) {
+            long daysLate = ChronoUnit.DAYS.between(bill.dueDate(), tonight);
+            return new BillOutcome.Overdue(bill, daysLate, bill.biller().lateFeePiastres());
+        }
+
+        long daysLeft = ChronoUnit.DAYS.between(tonight, feeDate);
+        if (daysLeft <= 3) {
+            return new BillOutcome.DueSoon(bill, daysLeft, feeDate);
+        }
+
+        return new BillOutcome.NotDue(bill);
     }
 
     /** The text for an outcome that needs a reminder. */
@@ -45,11 +82,62 @@ public class ReminderService {
         return ReminderMessages.textFor(outcome);
     }
 
-    /**
-     * TODO Part 2 (Haidy): decide every bill, check the ones that need a reminder with BillerChecks, turn closed
-     * bills into Paid with channel BRANCH, send the remaining reminders and count the outcomes.
-     */
+    /** Decide every bill, verify reminders through the biller, send open reminders and count the outcomes. */
     public NightReport run(List<Bill> bills, int linesRead, List<String> rejectedLines) {
-        throw new UnsupportedOperationException("TODO Part 2");
+        List<BillOutcome> outcomes = new ArrayList<>();
+        List<BillOutcome> reminders = new ArrayList<>();
+        for (Bill bill : bills) {
+            BillOutcome outcome = decide(bill);
+            outcomes.add(outcome);
+            if (outcome.needsReminder()) {
+                reminders.add(outcome);
+            }
+        }
+
+        List<String> reminderIds = reminders.stream()
+                .map(outcome -> outcome.bill().billId())
+                .toList();
+        BillerChecks.Result checks = new BillerChecks(gateway).check(reminderIds);
+
+        int remindersSent = 0;
+        for (int i = 0; i < reminders.size(); i++) {
+            BillOutcome outcome = reminders.get(i);
+            if (!checks.stillOpen().get(i)) {
+                outcomes.remove(outcome);
+                outcomes.add(new BillOutcome.Paid(outcome.bill(), runDate(), "BRANCH"));
+            } else {
+                Customer customer = customers.findById(outcome.bill().customerId()).orElseThrow();
+                notifier.send(customer.phone(), message(outcome));
+                remindersSent++;
+            }
+        }
+
+        int paid = 0;
+        int paidLate = 0;
+        int dueSoon = 0;
+        int overdue = 0;
+        int skipped = 0;
+        int notDue = 0;
+        long lateFeesPiastres = 0;
+        for (BillOutcome outcome : outcomes) {
+            switch (outcome) {
+                case BillOutcome.Paid p -> paid++;
+                case BillOutcome.PaidLate p -> {
+                    paidLate++;
+                    lateFeesPiastres += p.lateFeePiastres();
+                }
+                case BillOutcome.DueSoon d -> dueSoon++;
+                case BillOutcome.Overdue o -> {
+                    overdue++;
+                    lateFeesPiastres += o.lateFeePiastres();
+                }
+                case BillOutcome.Skipped s -> skipped++;
+                case BillOutcome.NotDue n -> notDue++;
+            }
+        }
+
+        return new NightReport(runDate(), linesRead, List.copyOf(rejectedLines),
+                paid, paidLate, dueSoon, overdue, skipped, notDue,
+                remindersSent, lateFeesPiastres, checks.took());
     }
 }
