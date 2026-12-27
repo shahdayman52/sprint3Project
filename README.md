@@ -1,4 +1,20 @@
-# Shahn Bill Reminders (starter)
+# Shahn Bill Reminders
+
+Shahn's nightly bill reminder batch in Java 21: it loads customers, bills and payments, decides how every bill
+ends tonight, sends the reminders and prints a night report.
+
+Repository: https://github.com/shahdayman52/sprint3Project
+
+## Team
+| Member | Role | Part |
+|---|---|---|
+| Shahd | Team lead | Shared contract, `BillOutcome`, `App`, README, merges, submission |
+| Sherif | Domain builder | `Biller`, `Bill` |
+| Ziad | Repository and loading | `InMemoryRepository`, `BatchLoader` |
+| Haidy | Service builder | `ReminderService`: the rules and the nightly run |
+| Roqaya | Messages | `ReminderMessages`, report format tests |
+| Mohraeel | Concurrency builder | `BillerChecks` with virtual threads |
+| Kareem | Test lead | End-to-end tests, checking that every rule is covered |
 
 Everything here is fictional: customers, phone numbers and bills.
 
