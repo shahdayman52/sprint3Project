@@ -20,7 +20,7 @@ public class ReminderMessagesTest {
         var outcome = new BillOutcome.Overdue(bill, 5, 3000);
 
         assertEquals("""
-                Shahn: your Electricity bill B-1001 of 415.00 EGP is 5 days late.
+                Shahn: your Electricity bill B-1001 of 415.00 EGP is 5 days late. \
                 A late fee of 30.00 EGP applies. Pay in the Shahn app today.""",
                 ReminderMessages.textFor(outcome));
     }

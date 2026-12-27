@@ -20,7 +20,7 @@ final class ReminderMessages {
                     feeDate, NightReport.egp(bill.biller().lateFeePiastres()));
 
             case BillOutcome.Overdue(Bill bill, long daysLate, long lateFee) -> """
-                    Shahn: your %s bill %s of %s EGP is %d days late.
+                    Shahn: your %s bill %s of %s EGP is %d days late. \
                     A late fee of %s EGP applies. Pay in the Shahn app today.""".formatted(
                     bill.biller().displayName(), bill.billId(),
                     NightReport.egp(bill.amountPiastres()), daysLate,

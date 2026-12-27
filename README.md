@@ -59,8 +59,7 @@ Pay by %s to avoid a %s EGP late fee.
 
 Overdue:
 ```
-Shahn: your %s bill %s of %s EGP is %d days late.
-A late fee of %s EGP applies. Pay in the Shahn app today.
+Shahn: your %s bill %s of %s EGP is %d days late. A late fee of %s EGP applies. Pay in the Shahn app today.
 ```
 (display name, bill id, amount, days late, late fee). Amounts use `NightReport.egp(...)`, for example `415.00`.
 
