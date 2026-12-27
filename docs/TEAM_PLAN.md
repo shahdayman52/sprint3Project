@@ -74,7 +74,7 @@ After this PR merges, a signature changes only if the whole team is told.
 ## 4. Tasks and definition of done
 
 ### Shahd: lead, contract, app
-- Create the GitHub repository with `shahn-reminders/` as its root; add all members and the coach; protect `main` (one approval required).
+- Repository: https://github.com/shahdayman52/sprint3Project, with `shahn-reminders/` as its root; add all members; protect `main` (one approval required).
 - Merge the contract PR.
 - `App`: load, build the service with `ConsoleNotifier` and `FakeBillerGateway`, run, print each rejected line, then print the report.
 - README: repository link, members and roles. Then `night-report.txt`, the test screenshot and the ZIP.
@@ -180,8 +180,7 @@ Before the biller check, `decide()` gives B-1014 `Overdue` (4 days late) and B-1
 
 ## 8. Ask the coach now
 
-1. **Team size.** The brief says teams of four to five; we are seven. Confirm this is allowed.
-2. **Message line break.** The README templates put the message on two lines; the brief shows B-1001 on one line. Until we hear back, follow the README. Roqaya keeps the choice inside `ReminderMessages`, so switching means ending the first template line with `\` and updating the expected texts in tests.
+- **Message line break.** The README templates put the message on two lines; the brief shows B-1001 on one line. Until we hear back, follow the README. Roqaya keeps the choice inside `ReminderMessages`, so switching means ending the first template line with `\` and updating the expected texts in tests.
 
 ## 9. Things that will bite
 
@@ -195,6 +194,5 @@ Before the biller check, `decide()` gives B-1014 `Overdue` (4 days late) and B-1
 - [ ] `mvn test` green with at least 10 tests of our own; labelled screenshot taken
 - [ ] `night-report.txt` saved as UTF-8 and matching section 6
 - [ ] README has the repository link, members and roles
-- [ ] Coach is a collaborator on the repository
 - [ ] `Sprint3_Project_TeamName.zip` (with our real team name) has no `target` folder
 - [ ] ZIP unzipped and tested on another member's machine, then uploaded
