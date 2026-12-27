@@ -92,6 +92,16 @@ class NightBatchTest {
     }
 
     @Test
+    void dueSoonMessageForB1009() throws IOException {
+        Night night = runNight(DATA);
+
+        assertEquals(List.of(new Sms("01000000106", """
+                Shahn: your Internet bill B-1009 of 300.00 EGP is due today.
+                Pay by 2026-12-20 to avoid a 25.00 EGP late fee.""")),
+                night.about("B-1009"));
+    }
+
+    @Test
     void billsPaidAtABranchGetNoMessage() throws IOException {
         Night night = runNight(DATA);
 

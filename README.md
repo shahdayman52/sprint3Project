@@ -75,12 +75,13 @@ Before a reminder is sent, `FakeBillerGateway.isStillOpen(billId)` asks the bill
 - the exact text of both messages, checked through a `Notifier` lambda that records messages in a list
 - the full night report for the real data in `data/`
 
-## parallel biller checks (sequential vs parallel)
+## Parallel biller checks (sequential vs parallel)
 Before a reminder goes out, BillerChecks asks the biller whether the bill is still open. Every call to FakeBillerGateway takes about 200 ms, and the night has 9 such checks (7 reminders plus B-1014 and B-1015, which were paid at a branch).
 
-How	Time for 9 checks
-One by one (a simple loop)	about 1800 ms (9 x 200 ms)
-All at the same time (BillerChecks, virtual threads)	about 215 ms (one call, plus a little overhead)
+| How | Time for 9 checks |
+|---|---|
+| One by one (a simple loop) | about 1800 ms (9 x 200 ms) |
+| All at the same time (`BillerChecks`, virtual threads) | about 215 ms (one call, plus a little overhead) |
 
 The parallel way is about 8 times faster. The checks only wait for the biller (they do not use the CPU), so one virtual thread per call is cheap, and all 9 waits happen together. BillerChecks submits all the calls first, then reads the futures in the same order as the bill ids, so the answers always come back in the order of the bills, even if an earlier call is slower. The time in the last line of the night report is measured with System.nanoTime(), because the Clock of the batch is fixed and would always show 0 ms.
 

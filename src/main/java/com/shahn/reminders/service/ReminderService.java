@@ -16,7 +16,7 @@ import com.shahn.reminders.gateway.BillerGateway;
 import com.shahn.reminders.notify.Notifier;
 import com.shahn.reminders.repo.Repository;
 
-/** The nightly batch. TODO Part 2: decide every bill, send the reminders and build the NightReport. */
+/** The nightly batch: decides every bill, sends the reminders and builds the NightReport. */
 public class ReminderService {
 
     private final Repository<Customer, String> customers;
@@ -85,26 +85,27 @@ public class ReminderService {
     /** Decide every bill, verify reminders through the biller, send open reminders and count the outcomes. */
     public NightReport run(List<Bill> bills, int linesRead, List<String> rejectedLines) {
         List<BillOutcome> outcomes = new ArrayList<>();
-        List<BillOutcome> reminders = new ArrayList<>();
+        List<Integer> reminderPositions = new ArrayList<>();   // where each reminder sits in outcomes
         for (Bill bill : bills) {
             BillOutcome outcome = decide(bill);
-            outcomes.add(outcome);
             if (outcome.needsReminder()) {
-                reminders.add(outcome);
+                reminderPositions.add(outcomes.size());
             }
+            outcomes.add(outcome);
         }
 
-        List<String> reminderIds = reminders.stream()
-                .map(outcome -> outcome.bill().billId())
+        List<String> reminderIds = reminderPositions.stream()
+                .map(position -> outcomes.get(position).bill().billId())
                 .toList();
         BillerChecks.Result checks = new BillerChecks(gateway).check(reminderIds);
 
         int remindersSent = 0;
-        for (int i = 0; i < reminders.size(); i++) {
-            BillOutcome outcome = reminders.get(i);
+        for (int i = 0; i < reminderPositions.size(); i++) {
+            int position = reminderPositions.get(i);
+            BillOutcome outcome = outcomes.get(position);
             if (!checks.stillOpen().get(i)) {
-                outcomes.remove(outcome);
-                outcomes.add(new BillOutcome.Paid(outcome.bill(), runDate(), "BRANCH"));
+                // replaced in place, so the outcomes stay in the order of the bills
+                outcomes.set(position, new BillOutcome.Paid(outcome.bill(), runDate(), "BRANCH"));
             } else {
                 Customer customer = customers.findById(outcome.bill().customerId()).orElseThrow();
                 notifier.send(customer.phone(), message(outcome));
